@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>图文工具箱 - 免费在线图片压缩/图片转PDF/PDF合并/PDF转图片/二维码生成</title>
+<meta name="description" content="免费在线图文处理工具箱:图片压缩、图片转PDF、图片拼图、PDF合并、PDF拆分、PDF压缩、PDF转图片、二维码生成。文件不上传,完全在浏览器本地处理,安全免费无需安装。">
+<meta name="keywords" content="图片压缩,图片转PDF,PDF合并,PDF拆分,PDF压缩,PDF转图片,图片拼图,二维码生成,在线工具,免费工具">
+<link rel="canonical" href="https://example.com/">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&family=Pacifico&family=Caveat:wght@700&family=Dancing+Script:wght@700&family=Lobster&family=Permanent+Marker&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<!-- 第三方库 CDN -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+  if (window['pdfjsLib']) {
+    pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  }
+</script>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="header-inner">
+    <button class="menu-btn" id="menu-btn" aria-label="菜单">☰</button>
+    <a class="logo" href="#/">
+      <span class="logo-mark">🧰</span>
+      <span class="logo-text">图文工具箱</span>
+    </a>
+    <p class="trust-line">🔒 文件不上传 · 💰 完全免费 · ⚡ 无需安装</p>
+  </div>
+</header>
+
+<!-- 【广告位1:顶部横幅】上线接广告时:删除 hidden 属性并粘贴广告代码 -->
+<div class="ad-slot ad-top" hidden></div>
+
+<div class="layout">
+
+  <aside class="sidebar" id="sidebar">
+    <a class="side-item home" href="#/" data-id="home">🏠 工具广场</a>
+    <!-- 侧栏由 JS 动态生成 -->
+    <nav id="side-nav"></nav>
+  </aside>
+  <div class="sidebar-mask" id="sidebar-mask"></div>
+
+  <main class="main">
+
+    <!-- 工具广场首页 -->
+    <section class="panel home active" id="home">
+      <h1 class="home-title">工具广场</h1>
+      <p class="home-sub">点击下方任一工具开始使用,所有处理都在你的浏览器本地完成,文件不会上传到任何服务器。</p>
+      <div id="home-grid"></div>
+    </section>
+
+    <!-- ========== 图片处理 ========== -->
+
+    <section class="panel" id="img-compress">
+      <h2>图片压缩</h2>
+      <p class="panel-desc">上传一张 JPG/PNG/WebP 图片,调整质量后导出更小的 JPG 文件。所有处理都在你的浏览器中完成。</p>
+      <div class="dropzone" id="ic-drop">
+        <input type="file" id="ic-file" accept="image/jpeg,image/png,image/webp" hidden>
+        <p>📁 拖拽图片到这里,或<button class="link-btn" onclick="document.getElementById('ic-file').click()">点击选择</button></p>
+      </div>
+      <div class="controls" id="ic-controls" style="display:none">
+        <label>压缩质量:<input type="range" id="ic-quality" min="30" max="95" value="75"><span id="ic-quality-val">75%</span></label>
+        <button class="btn-primary" id="ic-run">开始压缩</button>
+      </div>
+      <div class="result" id="ic-result"></div>
+    </section>
+
+    <section class="panel" id="img-to-pdf">
+      <h2>图片转 PDF</h2>
+      <p class="panel-desc">上传多张图片,每张图片一页,A4 尺寸自动居中。可调整顺序、删除单张。</p>
+      <div class="dropzone" id="i2p-drop">
+        <input type="file" id="i2p-file" accept="image/jpeg,image/png" multiple hidden>
+        <p>📁 拖拽多张图片到这里,或<button class="link-btn" onclick="document.getElementById('i2p-file').click()">点击选择</button></p>
+      </div>
+      <ul class="img-list" id="i2p-list"></ul>
+      <div class="controls" id="i2p-controls" style="display:none">
+        <button class="btn-primary" id="i2p-run">生成 PDF 并下载</button>
+      </div>
+      <div class="result" id="i2p-result"></div>
+    </section>
+
+    <section class="panel" id="img-collage">
+      <h2>图片拼图(带命名)</h2>
+      <p class="panel-desc">把多张图片拼成一张大图,每张图下方可加文字说明。常用于对比图、实验报告、商品图集。</p>
+      <div class="dropzone" id="col-drop">
+        <input type="file" id="col-file" accept="image/*" multiple hidden>
+        <p>📁 拖拽多张图片到这里,或<button class="link-btn" onclick="document.getElementById('col-file').click()">点击选择</button></p>
+      </div>
+      <ul class="img-list" id="col-list"></ul>
+      <div class="controls" id="col-controls" style="display:none">
+        <label>每行图片数:
+          <select id="col-cols">
+            <option value="1">1</option>
+            <option value="2" selected>2</option>
+            <option value="3">3</option>
+            <option value="4">4</option>
+          </select>
+        </label>
+        <button class="btn-primary" id="col-png">下载 PNG</button>
+        <button class="btn-secondary" id="col-jpg">下载 JPG</button>
+      </div>
+      <div class="result" id="col-result"></div>
+      <canvas id="col-canvas" style="display:none"></canvas>
+    </section>
+
+    <!-- ========== PDF 处理 ========== -->
+
+    <section class="panel" id="pdf-merge">
+      <h2>PDF 合并</h2>
+      <p class="panel-desc">上传多个 PDF 文件,按你设定的顺序合并成一个 PDF。</p>
+      <div class="dropzone" id="pm-drop">
+        <input type="file" id="pm-file" accept="application/pdf" multiple hidden>
+        <p>📁 拖拽多个 PDF 到这里,或<button class="link-btn" onclick="document.getElementById('pm-file').click()">点击选择</button></p>
+      </div>
+      <ul class="img-list" id="pm-list"></ul>
+      <div class="controls" id="pm-controls" style="display:none">
+        <button class="btn-primary" id="pm-run">合并并下载</button>
+      </div>
+      <div class="result" id="pm-result"></div>
+    </section>
+
+    <section class="panel" id="pdf-split">
+      <h2>PDF 拆分 / 提取页面</h2>
+      <p class="panel-desc">上传 PDF,输入需要的页码范围(如 1-3,5,8-10),提取这些页面组成新 PDF。</p>
+      <div class="dropzone" id="ps-drop">
+        <input type="file" id="ps-file" accept="application/pdf" hidden>
+        <p>📁 拖拽 PDF 到这里,或<button class="link-btn" onclick="document.getElementById('ps-file').click()">点击选择</button></p>
+      </div>
+      <div class="controls" id="ps-controls" style="display:none">
+        <p id="ps-info" class="info"></p>
+        <label>页码范围:<input type="text" id="ps-range" placeholder="例如:1-3,5,8-10"></label>
+        <button class="btn-primary" id="ps-run">提取并下载</button>
+      </div>
+      <div class="result" id="ps-result"></div>
+    </section>
+
+    <section class="panel" id="pdf-compress">
+      <h2>PDF 压缩</h2>
+      <p class="panel-desc">把 PDF 每一页渲染为图像后重新打包,减小文件体积。<strong>注意:压缩后文字会变成图片,无法选中或搜索,适合扫描件/图集型 PDF。</strong></p>
+      <div class="dropzone" id="pc-drop">
+        <input type="file" id="pc-file" accept="application/pdf" hidden>
+        <p>📁 拖拽 PDF 到这里,或<button class="link-btn" onclick="document.getElementById('pc-file').click()">点击选择</button></p>
+      </div>
+      <div class="controls" id="pc-controls" style="display:none">
+        <label>图像质量:<input type="range" id="pc-quality" min="30" max="90" value="60"><span id="pc-quality-val">60%</span></label>
+        <label>缩放比例:
+          <select id="pc-scale">
+            <option value="1">1x(更小)</option>
+            <option value="1.5" selected>1.5x(平衡)</option>
+            <option value="2">2x(更清晰)</option>
+          </select>
+        </label>
+        <button class="btn-primary" id="pc-run">开始压缩</button>
+      </div>
+      <div class="result" id="pc-result"></div>
+    </section>
+
+    <section class="panel" id="pdf-to-img">
+      <h2>PDF 转图片</h2>
+      <p class="panel-desc">把 PDF 的每一页导出为 PNG 图片。单页直接下载,多页打包成 zip。</p>
+      <div class="dropzone" id="p2i-drop">
+        <input type="file" id="p2i-file" accept="application/pdf" hidden>
+        <p>📁 拖拽 PDF 到这里,或<button class="link-btn" onclick="document.getElementById('p2i-file').click()">点击选择</button></p>
+      </div>
+      <div class="controls" id="p2i-controls" style="display:none">
+        <label>清晰度:
+          <select id="p2i-scale">
+            <option value="1">1x(标清)</option>
+            <option value="2" selected>2x(高清)</option>
+          </select>
+        </label>
+        <button class="btn-primary" id="p2i-run">转换并下载</button>
+      </div>
+      <div class="result" id="p2i-result"></div>
+    </section>
+
+    <!-- 4) 图片格式转换 -->
+    <section class="panel" id="img-convert">
+      <h2>图片格式转换</h2>
+      <p class="panel-desc">支持 JPG / PNG / WebP / HEIC(iPhone 默认格式)互转。HEIC 转换库较大,首次使用会自动加载。</p>
+      <div class="dropzone" id="cv-drop">
+        <input type="file" id="cv-file" accept="image/*,.heic,.heif" multiple hidden>
+        <p>📁 拖拽图片到这里,或<button class="link-btn" onclick="document.getElementById('cv-file').click()">点击选择</button></p>
+      </div>
+      <ul class="img-list" id="cv-list"></ul>
+      <div class="controls" id="cv-controls" style="display:none">
+        <label>输出格式:
+          <select id="cv-format">
+            <option value="image/jpeg" selected>JPG</option>
+            <option value="image/png">PNG</option>
+            <option value="image/webp">WebP</option>
+          </select>
+        </label>
+        <label>质量:<input type="range" id="cv-quality" min="50" max="100" value="92"><span id="cv-quality-val">92%</span></label>
+        <button class="btn-primary" id="cv-run">转换并下载</button>
+      </div>
+      <div class="result" id="cv-result"></div>
+    </section>
+
+    <!-- 5) 图片裁剪 -->
+    <section class="panel" id="img-crop">
+      <h2>图片裁剪</h2>
+      <p class="panel-desc">在图片上拖动鼠标框选裁剪区域,可选预设比例。</p>
+      <div class="dropzone" id="cr-drop">
+        <input type="file" id="cr-file" accept="image/*" hidden>
+        <p>📁 拖拽图片到这里,或<button class="link-btn" onclick="document.getElementById('cr-file').click()">点击选择</button></p>
+      </div>
+      <div id="cr-workspace" style="display:none">
+        <div class="controls">
+          <label>预设比例:
+            <select id="cr-ratio">
+              <option value="">自由</option>
+              <option value="1">1:1(头像)</option>
+              <option value="0.75">3:4(竖图)</option>
+              <option value="1.333">4:3</option>
+              <option value="1.777">16:9</option>
+              <option value="0.7071">A4 竖版</option>
+            </select>
+          </label>
+          <button class="btn-secondary" id="cr-reset">重新框选</button>
+          <button class="btn-primary" id="cr-run">裁剪并下载</button>
+        </div>
+        <div class="crop-stage"><canvas id="cr-canvas"></canvas><div id="cr-box"></div></div>
+      </div>
+      <div class="result" id="cr-result"></div>
+    </section>
+
+    <!-- 6) 图片改尺寸 -->
+    <section class="panel" id="img-resize">
+      <h2>图片改尺寸</h2>
+      <p class="panel-desc">按像素或百分比缩放图片。锁定比例避免变形。</p>
+      <div class="dropzone" id="rs-drop">
+        <input type="file" id="rs-file" accept="image/*" hidden>
+        <p>📁 拖拽图片到这里,或<button class="link-btn" onclick="document.getElementById('rs-file').click()">点击选择</button></p>
+      </div>
+      <div class="controls" id="rs-controls" style="display:none">
+        <p id="rs-info" class="info"></p>
+        <label>宽度(像素):<input type="number" id="rs-w" min="1"></label>
+        <label>高度(像素):<input type="number" id="rs-h" min="1"></label>
+        <label><input type="checkbox" id="rs-lock" checked>锁定比例</label>
+        <label>或按百分比:<input type="number" id="rs-pct" min="1" max="500" placeholder="如 50">%</label>
+        <button class="btn-secondary" id="rs-pct-apply">应用百分比</button>
+        <label>输出:
+          <select id="rs-format">
+            <option value="image/jpeg">JPG</option>
+            <option value="image/png" selected>PNG</option>
+          </select>
+        </label>
+        <button class="btn-primary" id="rs-run">缩放并下载</button>
+      </div>
+      <div class="result" id="rs-result"></div>
+    </section>
+
+    <!-- 7) 图片加水印 -->
+    <section class="panel" id="img-watermark">
+      <h2>图片加水印</h2>
+      <p class="panel-desc">支持文字水印(艺术字体、表情符号、描边)和图片/Logo 水印。</p>
+      <div class="dropzone" id="iw-drop">
+        <input type="file" id="iw-file" accept="image/*" hidden>
+        <p>📁 拖拽底图到这里,或<button class="link-btn" onclick="document.getElementById('iw-file').click()">点击选择</button></p>
+      </div>
+      <div id="iw-workspace" style="display:none">
+        <div class="mode-tabs">
+          <button class="mode-tab active" data-mode="text" data-target="iw">📝 文字水印</button>
+          <button class="mode-tab" data-mode="image" data-target="iw">🖼️ 图片/Logo 水印</button>
+        </div>
+
+        <div class="mode-panel" id="iw-mode-text">
+          <div class="controls">
+            <label class="full">水印文字:<input type="text" id="iw-text" value="仅供本人使用" style="width:280px"></label>
+            <div class="emoji-quick" data-target="iw-text">
+              <span>快捷插入:</span>
+              <button type="button" data-emoji="💧">💧</button>
+              <button type="button" data-emoji="🔒">🔒</button>
+              <button type="button" data-emoji="✨">✨</button>
+              <button type="button" data-emoji="🌸">🌸</button>
+              <button type="button" data-emoji="❤️">❤️</button>
+              <button type="button" data-emoji="⭐">⭐</button>
+              <button type="button" data-emoji="🎉">🎉</button>
+              <button type="button" data-emoji="📌">📌</button>
+              <button type="button" data-emoji="🔥">🔥</button>
+              <button type="button" data-emoji="✅">✅</button>
+            </div>
+            <label>字体:<select id="iw-font" class="font-select"></select></label>
+            <label><input type="checkbox" id="iw-bold">加粗</label>
+            <label><input type="checkbox" id="iw-italic">斜体</label>
+            <label>字号:<input type="number" id="iw-size" value="48" min="10" max="300" style="width:80px"></label>
+            <label>颜色:<input type="color" id="iw-color" value="#ffffff"></label>
+            <label>透明度:<input type="range" id="iw-opacity" min="10" max="100" value="70"><span id="iw-opacity-val">70%</span></label>
+            <label><input type="checkbox" id="iw-stroke">描边</label>
+            <label>描边色:<input type="color" id="iw-stroke-color" value="#000000"></label>
+            <label>位置:
+              <select id="iw-pos">
+                <option value="br" selected>右下角</option>
+                <option value="bl">左下角</option>
+                <option value="tr">右上角</option>
+                <option value="tl">左上角</option>
+                <option value="center">居中</option>
+                <option value="tile">铺满(45°)</option>
+              </select>
+            </label>
+            <button class="btn-primary" id="iw-run">添加并下载</button>
+          </div>
+        </div>
+
+        <div class="mode-panel" id="iw-mode-image" style="display:none">
+          <div class="dropzone small" id="iw-logo-drop">
+            <input type="file" id="iw-logo-file" accept="image/*" hidden>
+            <p>📁 拖拽 Logo / 贴纸图片(建议透明 PNG),或<button class="link-btn" onclick="document.getElementById('iw-logo-file').click()">点击选择</button></p>
+          </div>
+          <div class="controls">
+            <label>大小:<input type="range" id="iw-logo-size" min="5" max="80" value="25"><span id="iw-logo-size-val">25%</span></label>
+            <label>透明度:<input type="range" id="iw-logo-opacity" min="10" max="100" value="80"><span id="iw-logo-opacity-val">80%</span></label>
+            <label>位置:
+              <select id="iw-logo-pos">
+                <option value="br" selected>右下角</option>
+                <option value="bl">左下角</option>
+                <option value="tr">右上角</option>
+                <option value="tl">左上角</option>
+                <option value="center">居中</option>
+                <option value="tile">铺满</option>
+              </select>
+            </label>
+            <button class="btn-primary" id="iw-logo-run">添加并下载</button>
+          </div>
+        </div>
+      </div>
+      <div class="result" id="iw-result"></div>
+    </section>
+
+    <!-- 8) 长图拼接 -->
+    <section class="panel" id="img-longjoin">
+      <h2>长图拼接</h2>
+      <p class="panel-desc">多张图片纵向拼成一张长图,常用于聊天记录、小红书图集、流程截图。</p>
+      <div class="dropzone" id="lj-drop">
+        <input type="file" id="lj-file" accept="image/*" multiple hidden>
+        <p>📁 拖拽多张图片到这里,或<button class="link-btn" onclick="document.getElementById('lj-file').click()">点击选择</button></p>
+      </div>
+      <ul class="img-list" id="lj-list"></ul>
+      <div class="controls" id="lj-controls" style="display:none">
+        <label>方向:
+          <select id="lj-dir">
+            <option value="v" selected>纵向(长图)</option>
+            <option value="h">横向(宽图)</option>
+          </select>
+        </label>
+        <label>间距:<input type="number" id="lj-gap" value="0" min="0" max="100" style="width:70px">px</label>
+        <label>背景:<input type="color" id="lj-bg" value="#ffffff"></label>
+        <button class="btn-primary" id="lj-png">下载 PNG</button>
+        <button class="btn-secondary" id="lj-jpg">下载 JPG</button>
+      </div>
+      <div class="result" id="lj-result"></div>
+    </section>
+
+    <!-- 9) 证件照换底色 -->
+    <section class="panel" id="img-bg">
+      <h2>证件照换底色</h2>
+      <p class="panel-desc">把证件照的背景换成蓝/白/红底。<strong>仅适合纯色背景的照片,复杂背景效果不佳。</strong></p>
+      <div class="dropzone" id="bg-drop">
+        <input type="file" id="bg-file" accept="image/*" hidden>
+        <p>📁 拖拽证件照到这里,或<button class="link-btn" onclick="document.getElementById('bg-file').click()">点击选择</button></p>
+      </div>
+      <div class="controls" id="bg-controls" style="display:none">
+        <label>新底色:
+          <select id="bg-preset">
+            <option value="#2657c4" selected>证件蓝</option>
+            <option value="#ffffff">纯白</option>
+            <option value="#d9261c">证件红</option>
+            <option value="custom">自定义</option>
+          </select>
+          <input type="color" id="bg-color" value="#2657c4">
+        </label>
+        <label>容差:<input type="range" id="bg-tol" min="10" max="120" value="60"><span id="bg-tol-val">60</span></label>
+        <button class="btn-primary" id="bg-run">换底色并预览</button>
+        <button class="btn-secondary" id="bg-download" style="display:none">下载 PNG</button>
+      </div>
+      <div class="bg-preview" id="bg-preview"></div>
+      <div class="result" id="bg-result"></div>
+    </section>
+
+    <!-- ========== PDF 处理 续 ========== -->
+
+    <!-- 10) PDF 加水印 -->
+    <section class="panel" id="pdf-watermark">
+      <h2>PDF 加水印</h2>
+      <p class="panel-desc">支持中文文字水印(艺术字体、表情、描边)和图片/Logo 水印。</p>
+      <div class="dropzone" id="pw-drop">
+        <input type="file" id="pw-file" accept="application/pdf" hidden>
+        <p>📁 拖拽 PDF 到这里,或<button class="link-btn" onclick="document.getElementById('pw-file').click()">点击选择</button></p>
+      </div>
+      <div id="pw-workspace" style="display:none">
+        <div class="mode-tabs">
+          <button class="mode-tab active" data-mode="text" data-target="pw">📝 文字水印</button>
+          <button class="mode-tab" data-mode="image" data-target="pw">🖼️ 图片/Logo 水印</button>
+        </div>
+
+        <div class="mode-panel" id="pw-mode-text">
+          <div class="controls">
+            <label class="full">水印文字:<input type="text" id="pw-text" value="机密文件" style="width:280px"></label>
+            <div class="emoji-quick" data-target="pw-text">
+              <span>快捷插入:</span>
+              <button type="button" data-emoji="💧">💧</button>
+              <button type="button" data-emoji="🔒">🔒</button>
+              <button type="button" data-emoji="✨">✨</button>
+              <button type="button" data-emoji="🌸">🌸</button>
+              <button type="button" data-emoji="❤️">❤️</button>
+              <button type="button" data-emoji="⭐">⭐</button>
+              <button type="button" data-emoji="🎉">🎉</button>
+              <button type="button" data-emoji="📌">📌</button>
+              <button type="button" data-emoji="🔥">🔥</button>
+              <button type="button" data-emoji="✅">✅</button>
+            </div>
+            <label>字体:<select id="pw-font" class="font-select"></select></label>
+            <label><input type="checkbox" id="pw-bold">加粗</label>
+            <label><input type="checkbox" id="pw-italic">斜体</label>
+            <label>字号:<input type="number" id="pw-size" value="60" min="10" max="300" style="width:80px"></label>
+            <label>颜色:<input type="color" id="pw-color" value="#cccccc"></label>
+            <label>透明度:<input type="range" id="pw-opacity" min="10" max="100" value="40"><span id="pw-opacity-val">40%</span></label>
+            <label><input type="checkbox" id="pw-stroke">描边</label>
+            <label>描边色:<input type="color" id="pw-stroke-color" value="#000000"></label>
+            <label>样式:
+              <select id="pw-style">
+                <option value="tile" selected>平铺(45°)</option>
+                <option value="center">居中</option>
+                <option value="br">右下角</option>
+              </select>
+            </label>
+            <button class="btn-primary" id="pw-run">添加水印并下载</button>
+          </div>
+        </div>
+
+        <div class="mode-panel" id="pw-mode-image" style="display:none">
+          <div class="dropzone small" id="pw-logo-drop">
+            <input type="file" id="pw-logo-file" accept="image/*" hidden>
+            <p>📁 拖拽 Logo / 贴纸图片(建议透明 PNG),或<button class="link-btn" onclick="document.getElementById('pw-logo-file').click()">点击选择</button></p>
+          </div>
+          <div class="controls">
+            <label>大小:<input type="range" id="pw-logo-size" min="5" max="80" value="25"><span id="pw-logo-size-val">25%</span></label>
+            <label>透明度:<input type="range" id="pw-logo-opacity" min="10" max="100" value="80"><span id="pw-logo-opacity-val">80%</span></label>
+            <label>位置:
+              <select id="pw-logo-pos">
+                <option value="br" selected>右下角</option>
+                <option value="bl">左下角</option>
+                <option value="tr">右上角</option>
+                <option value="tl">左上角</option>
+                <option value="center">居中</option>
+                <option value="tile">铺满</option>
+              </select>
+            </label>
+            <button class="btn-primary" id="pw-logo-run">添加水印并下载</button>
+          </div>
+        </div>
+      </div>
+      <div class="result" id="pw-result"></div>
+    </section>
+
+    <!-- 11) PDF 旋转页面 -->
+    <section class="panel" id="pdf-rotate">
+      <h2>PDF 旋转页面</h2>
+      <p class="panel-desc">把扫描方向错误的 PDF 页面旋转 90°/180°/270°。可对指定页码旋转或全部旋转。</p>
+      <div class="dropzone" id="pr-drop">
+        <input type="file" id="pr-file" accept="application/pdf" hidden>
+        <p>📁 拖拽 PDF 到这里,或<button class="link-btn" onclick="document.getElementById('pr-file').click()">点击选择</button></p>
+      </div>
+      <div class="controls" id="pr-controls" style="display:none">
+        <p id="pr-info" class="info"></p>
+        <label>页码:<input type="text" id="pr-range" placeholder="留空=全部,或 1-3,5"></label>
+        <label>角度:
+          <select id="pr-angle">
+            <option value="90" selected>顺时针 90°</option>
+            <option value="180">180°</option>
+            <option value="270">逆时针 90°(270°)</option>
+          </select>
+        </label>
+        <button class="btn-primary" id="pr-run">旋转并下载</button>
+      </div>
+      <div class="result" id="pr-result"></div>
+    </section>
+
+    <!-- 12) PDF 删除页面 -->
+    <section class="panel" id="pdf-delete">
+      <h2>PDF 删除页面</h2>
+      <p class="panel-desc">删除指定页码,生成新 PDF。</p>
+      <div class="dropzone" id="pd-drop">
+        <input type="file" id="pd-file" accept="application/pdf" hidden>
+        <p>📁 拖拽 PDF 到这里,或<button class="link-btn" onclick="document.getElementById('pd-file').click()">点击选择</button></p>
+      </div>
+      <div class="controls" id="pd-controls" style="display:none">
+        <p id="pd-info" class="info"></p>
+        <label>删除页码:<input type="text" id="pd-range" placeholder="例如:1,3-5,8"></label>
+        <button class="btn-primary" id="pd-run">删除并下载</button>
+      </div>
+      <div class="result" id="pd-result"></div>
+    </section>
+
+    <!-- 13) PDF 加页码 -->
+    <section class="panel" id="pdf-pagenum">
+      <h2>PDF 加页码</h2>
+      <p class="panel-desc">给 PDF 每一页加上页码(如 1 / 100)。论文打印常用。</p>
+      <div class="dropzone" id="pn-drop">
+        <input type="file" id="pn-file" accept="application/pdf" hidden>
+        <p>📁 拖拽 PDF 到这里,或<button class="link-btn" onclick="document.getElementById('pn-file').click()">点击选择</button></p>
+      </div>
+      <div class="controls" id="pn-controls" style="display:none">
+        <label>位置:
+          <select id="pn-pos">
+            <option value="bc" selected>页脚居中</option>
+            <option value="br">页脚右</option>
+            <option value="bl">页脚左</option>
+            <option value="tc">页眉居中</option>
+            <option value="tr">页眉右</option>
+            <option value="tl">页眉左</option>
+          </select>
+        </label>
+        <label>格式:
+          <select id="pn-fmt">
+            <option value="x/y" selected>1 / 10</option>
+            <option value="x">1</option>
+            <option value="-x-">- 1 -</option>
+            <option value="第x页">第 1 页</option>
+            <option value="第x页共y页">第 1 页 共 10 页</option>
+          </select>
+        </label>
+        <label>字号:<input type="number" id="pn-size" value="12" min="8" max="30" style="width:70px"></label>
+        <label>起始页码:<input type="number" id="pn-start" value="1" min="1" style="width:70px"></label>
+        <button class="btn-primary" id="pn-run">加页码并下载</button>
+      </div>
+      <div class="result" id="pn-result"></div>
+    </section>
+
+    <!-- ========== 论文工具 ========== -->
+
+    <section class="panel" id="thesis-format">
+      <h2>论文格式修改</h2>
+      <p class="panel-desc">把 Word/WPS 论文一键改成符合学校要求的格式:统一字体字号行距、自动章节编号、刷新目录。<strong>建议保留原稿备份。</strong></p>
+
+      <div class="thesis-warn">
+        ⚠️ 处理后请用 Word/WPS 打开新文件,会弹出<strong>"更新目录字段"</strong>对话框,点"是"即可自动刷新目录。复杂题注交叉引用建议人工核对。
+      </div>
+
+      <!-- 步骤 1:上传 -->
+      <div class="thesis-step" id="tf-step1">
+        <h3>步骤 1 · 上传论文</h3>
+        <div class="dropzone" id="tf-drop">
+          <input type="file" id="tf-file" accept=".docx" hidden>
+          <p>📁 拖拽 .docx 论文到这里,或<button class="link-btn" onclick="document.getElementById('tf-file').click()">点击选择</button></p>
+          <p style="font-size:12px;color:#888;margin-top:8px">仅支持 .docx 格式。.doc 请先另存为 .docx。</p>
+        </div>
+        <div id="tf-load-info" class="info" style="display:none"></div>
+      </div>
+
+      <!-- 步骤 2:格式选项 -->
+      <div class="thesis-step" id="tf-step2" style="display:none">
+        <h3>步骤 2 · 选择目标格式</h3>
+        <div class="controls">
+          <label>预设:
+            <select id="tf-preset">
+              <option value="ug" selected>本科毕业论文通用</option>
+              <option value="master">硕士学位论文通用</option>
+              <option value="custom">自定义</option>
+            </select>
+          </label>
+          <label><input type="checkbox" id="tf-auto-num" checked>启用章节自动编号(第一章 / 1.1 / 1.1.1)</label>
+          <label><input type="checkbox" id="tf-update-toc" checked>设置目录自动更新</label>
+          <label><input type="checkbox" id="tf-fix-space">去除多余空格/空行</label>
+          <label><input type="checkbox" id="tf-cn-en-space">中英文间补空格</label>
+        </div>
+
+        <details class="thesis-detail" id="tf-detail">
+          <summary>展开 / 收起 详细格式设置</summary>
+          <div id="tf-detail-body"></div>
+        </details>
+      </div>
+
+      <!-- 步骤 3:体检 + 执行 -->
+      <div class="thesis-step" id="tf-step3" style="display:none">
+        <h3>步骤 3 · 体检与执行</h3>
+        <div id="tf-scan" class="info" style="margin-bottom:12px"></div>
+        <div id="tf-issues"></div>
+        <button class="btn-primary" id="tf-run">一键修复并下载</button>
+      </div>
+
+      <div class="result" id="tf-result"></div>
+    </section>
+
+    <!-- ========== 其他 ========== -->
+
+    <section class="panel" id="qrcode">
+      <h2>二维码生成</h2>
+      <p class="panel-desc">输入文字或网址,实时生成二维码。可设置尺寸和容错等级,导出 PNG。</p>
+      <div class="controls">
+        <label class="full">内容:<textarea id="qr-text" rows="3" placeholder="输入文字或网址,如 https://www.baidu.com"></textarea></label>
+        <label>尺寸:
+          <select id="qr-size">
+            <option value="200">200</option>
+            <option value="300" selected>300</option>
+            <option value="400">400</option>
+            <option value="600">600</option>
+          </select>
+        </label>
+        <label>纠错等级:
+          <select id="qr-level">
+            <option value="L">L(低)</option>
+            <option value="M" selected>M(中)</option>
+            <option value="Q">Q(较高)</option>
+            <option value="H">H(高)</option>
+          </select>
+        </label>
+        <button class="btn-secondary" id="qr-download">下载 PNG</button>
+      </div>
+      <div class="qr-display" id="qr-display"></div>
+    </section>
+
+    <!-- 【广告位2:工具下方】 -->
+    <div class="ad-slot ad-mid" hidden></div>
+
+    <!-- 折叠式 SEO/FAQ -->
+    <section class="seo-section">
+      <details>
+        <summary>使用说明与常见问题</summary>
+        <div class="seo-body">
+          <p>图文工具箱是一个面向大学生和上班族的免费在线工具站,所有处理在浏览器本地完成,不上传服务器,可放心处理含敏感信息的文件。</p>
+          <h3>常见问题</h3>
+          <details><summary>图片怎么压缩才不失真?</summary><p>压缩质量保持在 70%–85% 之间通常肉眼难以分辨差异,而体积可降到原图的 1/3 甚至更小。</p></details>
+          <details><summary>PDF 怎么免费合并?</summary><p>本站 PDF 合并完全免费、不限文件数量。拖入 PDF、调整顺序、点合并即可,过程在浏览器中完成,不上传服务器。</p></details>
+          <details><summary>PDF 太大怎么压缩?</summary><p>使用 PDF 压缩工具,会把每页渲染为图像后重新编码。压缩后文字会变成图片,无法选中或搜索,适合扫描件、图集型 PDF。</p></details>
+          <details><summary>文件会上传到你们服务器吗?</summary><p>不会。本站是纯前端工具站,处理通过浏览器的 JavaScript 在本地完成,没有任何服务器接收文件。</p></details>
+        </div>
+      </details>
+      <!-- 【广告位3:FAQ 下方】 -->
+      <div class="ad-slot ad-bottom" hidden></div>
+    </section>
+  </main>
+</div>
+
+<footer class="site-footer">
+  <p>图文工具箱 · 所有工具均在浏览器本地完成处理,我们不收集、不保存、不上传你的任何文件。</p>
+  <p class="disclaimer">免责声明:本站仅提供文件格式转换和处理工具,请勿用于处理违反法律法规的内容。</p>
+</footer>
+
+<script src="script.js"></script>
+<script src="thesis-format.js"></script>
+</body>
+</html>
